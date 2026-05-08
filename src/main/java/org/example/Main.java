@@ -1,7 +1,6 @@
 package org.example;
 import java.util.*;
 
-import org.example.model.Person;
 import org.example.model.Course;
 import org.example.model.Student;
 import org.example.model.Instructor;
