@@ -1,44 +1,57 @@
 package org.example.service;
 
 import org.example.model.Instructor;
-
 import java.util.ArrayList;
-import java.util.Scanner;
+import java.util.List;
 
 public class InstructorRegistration {
-    private ArrayList<Instructor> instructorList = new ArrayList();
-    Scanner scan = new Scanner(System.in);
+    private List<Instructor> instructorList = new ArrayList<>();
 
-    //CREATE
-    public void saveInstructor(Instructor instructor){
+    // ADD THIS GETTER: Allows Main.java to check the list status instantly
+    public List<Instructor> getInstructorList() {
+        return this.instructorList;
+    }
 
+    public void saveInstructor(Instructor instructor) {
         instructorList.add(instructor);
+        System.out.println("Instructor saved successfully!");
     }
 
-    //READ
-    public void displayAllInstructor(){
-        System.out.println(instructorList);
-    }
-
-    //UPDATE
-    public void updateInstructor(Instructor instructor) {
-        for (int i = 0; i < instructorList.size(); i++){
-            if(instructorList.get(i).getID() == (instructor.getID())){
-                instructorList.set(i, instructor);
-                break;
-
+    public void displayAllInstructor() {
+        if (instructorList.isEmpty()) {
+            System.out.println("No instructors found.");
+        } else {
+            for (Instructor i : instructorList) {
+                System.out.println("ID: " + i.getID() + " | Name: " + i.getName() + " | Specialization: " + i.getCourse());
             }
         }
     }
 
-    //REMOVE
-    public String deleteInstructor(Instructor instructor){
-        for(int i = 0; i < instructorList.size(); i++){
-            if(instructorList.get(i).getID() == (instructor.getID())){
-                instructorList.remove(i);
-                return "Deleted Successfully";
+    public void updateInstructor(Instructor instructor) {
+        if (instructorList.isEmpty()) {
+            return;
+        }
 
+        for (int i = 0; i < instructorList.size(); i++) {
+            if (instructorList.get(i).getID() == instructor.getID()) {
+                instructorList.set(i, instructor);
+                System.out.println("Instructor updated successfully!");
+                return;
             }
-        }return "Error";
+        }
+        System.out.println("Instructor ID not found.");
+    }
+
+    public void deleteInstructor(Instructor instructor) {
+        if (instructorList.isEmpty()) {
+            return;
+        }
+
+        boolean removed = instructorList.removeIf(i -> i.getID() == instructor.getID());
+        if (removed) {
+            System.out.println("Instructor deleted successfully!");
+        } else {
+            System.out.println("Could not find Instructor to delete.");
+        }
     }
 }

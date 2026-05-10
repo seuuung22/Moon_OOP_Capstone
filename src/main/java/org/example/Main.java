@@ -1,299 +1,198 @@
 package org.example;
-import java.util.*;
 
+import java.util.*;
+import java.util.List;
 import org.example.model.Course;
 import org.example.model.Student;
 import org.example.model.Instructor;
-import org.example.service.CourseRegistration;
-import org.example.service.StudentRegistration;
-import org.example.service.InstructorRegistration;
+import org.example.model.Person;
+import org.example.service.*;
 
-public class    Main {
+public class Main {
     public static void main(String[] args) {
-
         Scanner scan = new Scanner(System.in);
 
-        StudentRegistration studentRegistration = new StudentRegistration();
+        IStudentService studentService = new StudentServiceImplementation();
         CourseRegistration courseRegistration = new CourseRegistration();
         InstructorRegistration instructorRegistration = new InstructorRegistration();
 
         boolean running = true;
 
-        while(running){
-
-            System.out.println("======================================");
+        while (running) {
+            System.out.println("\n======================================");
             System.out.println("===WELCOME TO THE ENROLLMENT SYSTEM===");
             System.out.println("======================================");
-
-            System.out.println("Access Student or Course Registration?");
-            System.out.println("");
-            System.out.println("[0] Exit \n[1] Student \n[2] Course \n[3] Instructor");
+            System.out.println("[0] Exit");
+            System.out.println("[1] Student Menu");
+            System.out.println("[2] Course Menu");
+            System.out.println("[3] Instructor Menu");
+            System.out.println("[4] View All Data");
             System.out.print("Choice: ");
-            int menuChoice = scan.nextInt();
+
+            int menuChoice = -1;
+            try {
+                if (scan.hasNextInt()) {
+                    menuChoice = scan.nextInt();
+                    scan.nextLine();
+                } else {
+                    scan.nextLine();
+                }
+            } catch (Exception e) {
+                System.out.println("Please enter a valid number.");
+                continue;
+            }
 
             switch (menuChoice) {
-
                 case 1:
-                    boolean studentMenu = true;
-
-                    while(studentMenu) {
-                        System.out.println("\n===STUDENT MENU===");
-                        System.out.println("[0] Go Back");
-                        System.out.println("[1] Add Student");
-                        System.out.println("[2] Display All Students");
-                        System.out.println("[3] Update Student");
-                        System.out.println("[4] Delete Student");
-                        System.out.print("Choice: ");
-                        int studentChoice = scan.nextInt();
-
-                        switch(studentChoice){
-
-                            case 1:
-                                System.out.print("Enter Student ID:");
-                                int student_ID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Student Name: ");
-                                String student_Name = scan.nextLine();
-
-                                System.out.print("Enter Program: ");
-                                String student_Program = scan.nextLine();
-
-//                            Person person = new Person(student_ID, student_Name);
-
-                                studentRegistration.saveStudent(new Student(student_ID, student_Name, student_Program));
-                                System.out.println("Student saved successfully!");
-                                break;
-
-                            case 2:
-                                studentRegistration.displayAllStudent();
-                                break;
-
-                            case 3:
-                                System.out.print("Enter Student ID to update: ");
-                                int update_studentID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter New Name: ");
-                                String update_studentName = scan.nextLine();
-
-                                System.out.print("Enter New Program");
-                                String update_studentProgram = scan.nextLine();
-
-                                studentRegistration.updateStudent(new Student(update_studentID, update_studentName, update_studentProgram));
-
-                                System.out.println("Student updated successfully!");
-                                break;
-
-                            case 4:
-                                System.out.print("Enter Student ID to delete: ");
-                                int delete_studentID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Student Name: ");
-                                String delete_studentName = scan.nextLine();
-
-                                System.out.print("Enter Student Program: ");
-                                String delete_studentProgram = scan.nextLine();
-
-                                studentRegistration.delete(new Student(delete_studentID, delete_studentName, delete_studentProgram));
-                                System.out.println("Student deleted successfully!");
-                                break;
-
-                            case 0:
-                                studentMenu = false;
-                                break;
-
-                            default:
-                                System.out.println("Invalid Choice. Try again.");
-
-                        }
-                    }
+                    handleStudentMenu(scan, studentService);
                     break;
-
                 case 2:
-                    boolean courseMenu = true;
-                    while(courseMenu){
-                        System.out.println("\n===COURSE MENU===");
-                        System.out.println("[0] Go Back");
-                        System.out.println("[1] Add Course");
-                        System.out.println("[2] Display All Courses");
-                        System.out.println("[3] Update Course");
-                        System.out.println("[4] Delete Course");
-
-                        System.out.print("Choice: ");
-                        int courseChoice = scan.nextInt();
-
-                        switch(courseChoice){
-
-                            case 1:
-                                System.out.print("Enter Course ID:");
-                                int course_ID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Course Name: ");
-                                String course_Name = scan.nextLine();
-
-                                System.out.print("Enter Course Program: ");
-                                String course_Program = scan.nextLine();
-
-                                courseRegistration.saveCourse(new Course(course_ID, course_Name, course_Program));
-                                System.out.println("course saved successfully!");
-                                break;
-
-                            case 2:
-                                courseRegistration.displayAllCourse();
-                                break;
-
-                            case 3:
-                                System.out.print("Enter Course ID to update:");
-                                int updated_courseID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Course Name: ");
-                                String updated_courseName = scan.nextLine();
-
-                                System.out.print("Enter Course Program: ");
-                                String updated_courseProgram = scan.nextLine();
-
-                                courseRegistration.updateCourse(new Course(updated_courseID, updated_courseName, updated_courseProgram));
-                                System.out.println("course updated successfully!");
-                                break;
-
-                            case 4:
-                                System.out.print("Enter Course ID to delete:");
-                                int delete_courseID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Course Name: ");
-                                String delete_courseName = scan.nextLine();
-
-                                System.out.print("Enter Course Program: ");
-                                String delete_courseProgram = scan.nextLine();
-
-                                courseRegistration.deleteCourse(new Course(delete_courseID, delete_courseName, delete_courseProgram));
-                                System.out.println("course deleted successfully!");
-                                break;
-
-                            case 0:
-                                courseMenu = false;
-                                break;
-
-                            default:
-                                System.out.println("Invalid choice. Try again.");
-                        }
-                    }
+                    handleCourseMenu(scan, courseRegistration);
                     break;
-
                 case 3:
-                    boolean instructorMenu = true;
-
-                    while(instructorMenu) {
-                        System.out.println("\n===INSTRUCTOR MENU===");
-                        System.out.println("[0] Go Back");
-                        System.out.println("[1] Add Instructor");
-                        System.out.println("[2] Display All Instructors");
-                        System.out.println("[3] Update Instructor");
-                        System.out.println("[4] Delete Instructor");
-                        System.out.print("Choice: ");
-                        int instructorChoice = scan.nextInt();
-
-                        switch(instructorChoice){
-
-                            case 1:
-                                System.out.print("Enter Instructor ID:");
-                                int instructor_ID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Instructor Name: ");
-                                String instructor_Name = scan.nextLine();
-
-                                System.out.print("Enter Course: ");
-                                String instructor_Course = scan.nextLine();
-
-
-                                instructorRegistration.saveInstructor(new Instructor(instructor_ID, instructor_Name, instructor_Course));
-                                System.out.println("Instructor saved successfully!");
-                                break;
-
-                            case 2:
-                                instructorRegistration.displayAllInstructor();
-                                break;
-
-                            case 3:
-                                System.out.print("Enter Instructor ID to update: ");
-                                int update_instructorID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter New Name: ");
-                                String update_instructorName = scan.nextLine();
-
-                                System.out.print("Enter New Course");
-                                String update_instructorCourse = scan.nextLine();
-
-                                instructorRegistration.updateInstructor(new Instructor(update_instructorID, update_instructorName, update_instructorCourse));
-
-                                System.out.println("Instructor updated successfully!");
-                                break;
-
-                            case 4:
-                                System.out.print("Enter Instructor ID to delete: ");
-                                int delete_instructorID = scan.nextInt();
-                                scan.nextLine();
-
-                                System.out.print("Enter Instructor Name: ");
-                                String delete_instructorName = scan.nextLine();
-
-                                System.out.print("Enter Instructor Course: ");
-                                String delete_instructorCourse = scan.nextLine();
-
-                                instructorRegistration.deleteInstructor(new Instructor(delete_instructorID, delete_instructorName, delete_instructorCourse));
-                                System.out.println("Instructor deleted successfully!");
-                                break;
-
-                            case 0:
-                                instructorMenu = false;
-                                break;
-
-                            default:
-                                System.out.println("Invalid Choice. Try again.");
-
-                        }
-                    }
+                    handleInstructorMenu(scan, instructorRegistration);
                     break;
-
                 case 4:
-                    studentRegistration.displayAllStudent();
+                    System.out.println("\n--- SYSTEM WIDE DATA REPORT ---");
+                    studentService.displayAllStudent();
                     courseRegistration.displayAllCourse();
                     instructorRegistration.displayAllInstructor();
                     break;
-
                 case 0:
-                    System.out.println("Exiting...");
+                    System.out.println("Exiting System...");
                     running = false;
                     break;
-
                 default:
-                    System.out.println("Invalid. Try again.");
-
+                    System.out.println("Invalid Choice.");
             }
-
         }
 
-        Instructor instructor = new Instructor();
-        System.out.print("Instructor's Main Task: ");
-        instructor.mainTask();
+        System.out.println("\n--- TASK DEMONSTRATION (Polymorphism) ---");
+        Person demoInstructor = new Instructor(99, "Dr. Smith", "Computer Science");
+        Person demoStudent = new Student(101, "Seung", "IT");
+        demoInstructor.mainTask();
+        demoStudent.mainTask();
 
-        Student student = new Student();
-        System.out.print("Student's Main Task: ");
-        student.mainTask();
+        scan.close();
+    }
 
+    private static void handleStudentMenu(Scanner scan, IStudentService studentService) {
+        boolean studentMenu = true;
+        while (studentMenu) {
+            System.out.println("\n=== STUDENT MANAGEMENT ===");
+            System.out.println("[0] Back [1] Add [2] Display [3] Update [4] Delete");
+            System.out.print("Choice: ");
+            int choice = scan.nextInt();
+            scan.nextLine();
 
+            switch (choice) {
+                case 1:
+                    System.out.print("ID: "); int id = scan.nextInt(); scan.nextLine();
+                    System.out.print("Name: "); String name = scan.nextLine();
+                    System.out.print("Program: "); String program = scan.nextLine();
+                    studentService.saveStudent(new Student(id, name, program));
+                    break;
+                case 2:
+                    studentService.displayAllStudent();
+                    break;
+                case 3:
+                case 4:
+                    if (studentService.getStudentList().isEmpty()) {
+                        System.out.println("Error: No students registered yet.");
+                    } else if (choice == 3) {
+                        System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                        System.out.print("New Name: "); String uname = scan.nextLine();
+                        System.out.print("New Program: "); String uprog = scan.nextLine();
+                        studentService.updateStudent(new Student(uid, uname, uprog));
+                    } else {
+                        System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                        studentService.delete(new Student(did, "", ""));
+                    }
+                    break;
+                case 0:
+                    studentMenu = false;
+                    break;
+            }
+        }
+    }
 
+    private static void handleCourseMenu(Scanner scan, CourseRegistration courseReg) {
+        boolean courseMenu = true;
+        while (courseMenu) {
+            System.out.println("\n=== COURSE MANAGEMENT ===");
+            System.out.println("[0] Back [1] Add [2] Display [3] Update [4] Delete");
+            System.out.print("Choice: ");
+            int choice = scan.nextInt();
+            scan.nextLine();
 
+            switch (choice) {
+                case 1:
+                    System.out.print("ID: "); int id = scan.nextInt(); scan.nextLine();
+                    System.out.print("Name: "); String name = scan.nextLine();
+                    System.out.print("Program: "); String program = scan.nextLine();
+                    courseReg.saveCourse(new Course(id, name, program));
+                    break;
+                case 2:
+                    courseReg.displayAllCourse();
+                    break;
+                case 3:
+                case 4:
+                    if (courseReg.getCourseList().isEmpty()) {
+                        System.out.println("Error: No courses available.");
+                    } else if (choice == 3) {
+                        System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                        System.out.print("New Name: "); String uname = scan.nextLine();
+                        System.out.print("New Program: "); String uprog = scan.nextLine();
+                        courseReg.updateCourse(new Course(uid, uname, uprog));
+                    } else {
+                        System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                        courseReg.deleteCourse(new Course(did, "", ""));
+                    }
+                    break;
+                case 0:
+                    courseMenu = false;
+                    break;
+            }
+        }
+    }
 
+    private static void handleInstructorMenu(Scanner scan, InstructorRegistration instrReg) {
+        boolean instrMenu = true;
+        while (instrMenu) {
+            System.out.println("\n=== INSTRUCTOR MANAGEMENT ===");
+            System.out.println("[0] Back [1] Add [2] Display [3] Update [4] Delete");
+            System.out.print("Choice: ");
+            int choice = scan.nextInt();
+            scan.nextLine();
 
-
-
+            switch (choice) {
+                case 1:
+                    System.out.print("ID: "); int id = scan.nextInt(); scan.nextLine();
+                    System.out.print("Name: "); String name = scan.nextLine();
+                    System.out.print("Specialization: "); String spec = scan.nextLine();
+                    instrReg.saveInstructor(new Instructor(id, name, spec));
+                    break;
+                case 2:
+                    instrReg.displayAllInstructor();
+                    break;
+                case 3:
+                case 4:
+                    if (instrReg.getInstructorList().isEmpty()) {
+                        System.out.println("Error: No instructors registered.");
+                    } else if (choice == 3) {
+                        System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                        System.out.print("New Name: "); String uname = scan.nextLine();
+                        System.out.print("New Specialization: "); String uspec = scan.nextLine();
+                        instrReg.updateInstructor(new Instructor(uid, uname, uspec));
+                    } else {
+                        System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                        instrReg.deleteInstructor(new Instructor(did, "", ""));
+                    }
+                    break;
+                case 0:
+                    instrMenu = false;
+                    break;
+            }
+        }
     }
 }
