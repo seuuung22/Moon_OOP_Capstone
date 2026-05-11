@@ -7,7 +7,6 @@ import java.util.List;
 public class InstructorRegistration {
     private List<Instructor> instructorList = new ArrayList<>();
 
-    // ADD THIS GETTER: Allows Main.java to check the list status instantly
     public List<Instructor> getInstructorList() {
         return this.instructorList;
     }
@@ -22,7 +21,7 @@ public class InstructorRegistration {
             System.out.println("No instructors found.");
         } else {
             for (Instructor i : instructorList) {
-                System.out.println("ID: " + i.getID() + " | Name: " + i.getName() + " | Specialization: " + i.getCourse());
+                System.out.println("ID: " + i.getID() + " | Name: " + i.getName() + " | Specialization: " + i.getSpecialization());
             }
         }
     }
