@@ -6,6 +6,7 @@ import java.util.List;
 public class Section {
     private String sectionCode;
     private Course course;
+    private Instructor instructor; // 1. ADD THIS
     private List<Student> enrolledStudents;
     private int maxCapacity;
 
@@ -16,18 +17,17 @@ public class Section {
         this.enrolledStudents = new ArrayList<>();
     }
 
-    // Getters
     public String getSectionCode() { return sectionCode; }
     public List<Student> getEnrolledStudents() { return enrolledStudents; }
     public int getMaxCapacity() { return maxCapacity; }
     public Course getCourse() { return course; }
+    public Instructor getInstructor() { return instructor; } // 2. ADD THIS
 
-    // Added Setters (In case you want to change capacity or course later)
     public void setSectionCode(String sectionCode) { this.sectionCode = sectionCode; }
     public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
     public void setCourse(Course course) { this.course = course; }
+    public void setInstructor(Instructor instructor) { this.instructor = instructor; } // 3. ADD THIS
 
-    // Helper method to check if full
     public boolean isFull() {
         return enrolledStudents.size() >= maxCapacity;
     }

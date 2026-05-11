@@ -8,16 +8,20 @@ public class Main {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
 
-        // Service Initializations
         IStudentService studentService = new StudentServiceImplementation();
         CourseRegistration courseRegistration = new CourseRegistration();
         InstructorRegistration instructorRegistration = new InstructorRegistration();
         IEnrollmentService enrollmentService = new EnrollmentServiceImplementation();
         ITuitionService tuitionService = new TuitionServiceImpl();
 
-        // Phase 2 Setup: Create a dummy course and section
+        Department ccsDept = new Department("College of Computer Studies");
         Course dummyCourse = new Course(1, "Intro to IT", "IT");
         Section itSection = new Section("BSIT-1A", dummyCourse, 3);
+
+        ccsDept.addSection(itSection);
+
+        Instructor leadTeacher = new Instructor(101, "Dr. Smith", "Java Expert");
+        itSection.setInstructor(leadTeacher);
 
         boolean running = true;
 
@@ -25,7 +29,7 @@ public class Main {
             System.out.println("\n======================================");
             System.out.println("===WELCOME TO THE ENROLLMENT SYSTEM===");
             System.out.println("======================================");
-            System.out.println("[0] Exit\n[1] Student Management\n[2] Course Management\n[3] Instructor Management\n[4] Section & Enrollment\n[5] Tuition & Billing\n[6] System Wide Report");
+            System.out.println("[0] Exit\n[1] Student Management\n[2] Course Management\n[3] Instructor Management\n[4] Section & Enrollment\n[5] Tuition & Billing\n[6] Department Hierarchy\n[7] All Data");
             System.out.print("Choice: ");
 
             int menuChoice;
@@ -44,7 +48,8 @@ public class Main {
                 case 3: handleInstructorMenu(scan, instructorRegistration); break;
                 case 4: handleEnrollmentMenu(scan, studentService, enrollmentService, itSection); break;
                 case 5: handleTuitionMenu(scan, studentService, tuitionService); break;
-                case 6:
+                case 6: enrollmentService.viewDepartmentHierarchy(ccsDept); break;
+                case 7:
                     System.out.println("\n--- SYSTEM WIDE DATA REPORT ---");
                     studentService.displayAllStudent();
                     courseRegistration.displayAllCourse();
