@@ -8,12 +8,14 @@ public class Main {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
 
+        // Service Initializations
         IStudentService studentService = new StudentServiceImplementation();
         CourseRegistration courseRegistration = new CourseRegistration();
         InstructorRegistration instructorRegistration = new InstructorRegistration();
-        SectionService sectionService = new SectionService();
+        IEnrollmentService enrollmentService = new EnrollmentServiceImplementation();
         ITuitionService tuitionService = new TuitionServiceImpl();
 
+        // Phase 2 Setup: Create a dummy course and section
         Course dummyCourse = new Course(1, "Intro to IT", "IT");
         Section itSection = new Section("BSIT-1A", dummyCourse, 3);
 
@@ -23,10 +25,10 @@ public class Main {
             System.out.println("\n======================================");
             System.out.println("===WELCOME TO THE ENROLLMENT SYSTEM===");
             System.out.println("======================================");
-            System.out.println("[0] Exit\n[1] Student\n[2] Course\n[3] Instructor\n[4] Section & Enrollment\n[5] Tuition & Billing\n[6] All Data");
+            System.out.println("[0] Exit\n[1] Student Management\n[2] Course Management\n[3] Instructor Management\n[4] Section & Enrollment\n[5] Tuition & Billing\n[6] System Wide Report");
             System.out.print("Choice: ");
 
-            int menuChoice = -1;
+            int menuChoice;
             try {
                 menuChoice = scan.nextInt();
                 scan.nextLine();
@@ -40,7 +42,7 @@ public class Main {
                 case 1: handleStudentMenu(scan, studentService); break;
                 case 2: handleCourseMenu(scan, courseRegistration); break;
                 case 3: handleInstructorMenu(scan, instructorRegistration); break;
-                case 4: handleEnrollmentMenu(scan, studentService, sectionService, itSection); break;
+                case 4: handleEnrollmentMenu(scan, studentService, enrollmentService, itSection); break;
                 case 5: handleTuitionMenu(scan, studentService, tuitionService); break;
                 case 6:
                     System.out.println("\n--- SYSTEM WIDE DATA REPORT ---");
@@ -59,9 +61,9 @@ public class Main {
         scan.close();
     }
 
-    private static void handleEnrollmentMenu(Scanner scan, IStudentService studentService, SectionService sectionService, Section section) {
+    private static void handleEnrollmentMenu(Scanner scan, IStudentService studentService, IEnrollmentService enrollmentService, Section section) {
         System.out.println("\n=== SECTION MANAGEMENT (" + section.getSectionCode() + ") ===");
-        System.out.println("Capacity: " + section.getEnrolledStudents().size() + "/" + section.getMaxCapacity());
+        System.out.println("Current Capacity: " + section.getEnrolledStudents().size() + "/" + section.getMaxCapacity());
         System.out.println("[1] Enroll Student\n[2] View Enrolled Students\n[0] Back");
         System.out.print("Choice: ");
 
@@ -76,13 +78,17 @@ public class Main {
                     .filter(s -> s.getID() == id).findFirst().orElse(null);
 
             if (student != null) {
-                sectionService.enrollStudent(student, section);
+                enrollmentService.enrollStudent(student, section);
             } else {
-                System.out.println("Error: Student not found.");
+                System.out.println("Error: Student ID not found.");
             }
         } else if (choice == 2) {
-            System.out.println("Students in " + section.getSectionCode() + ":");
-            section.getEnrolledStudents().forEach(s -> System.out.println("- " + s.getName()));
+            System.out.println("\n--- Students in " + section.getSectionCode() + " ---");
+            if (section.getEnrolledStudents().isEmpty()) {
+                System.out.println("No students currently enrolled.");
+            } else {
+                section.getEnrolledStudents().forEach(s -> System.out.println("- " + s.getName() + " (ID: " + s.getID() + ")"));
+            }
         }
     }
 
@@ -113,7 +119,6 @@ public class Main {
         }
     }
 
-    // --- CRUD Handlers (Student, Course, Instructor) stay the same as your previous version ---
     private static void handleStudentMenu(Scanner scan, IStudentService studentService) {
         boolean studentMenu = true;
         while (studentMenu) {
@@ -126,7 +131,7 @@ public class Main {
                 choice = scan.nextInt();
                 scan.nextLine();
             } catch (InputMismatchException e) {
-                System.out.println("Invalid choice. Use numbers only.");
+                System.out.println("Invalid choice.");
                 scan.nextLine();
                 continue;
             }
@@ -139,7 +144,7 @@ public class Main {
                         System.out.print("Program: "); String program = scan.nextLine();
                         studentService.saveStudent(new Student(id, name, program));
                     } catch (InputMismatchException e) {
-                        System.out.println("Error: ID must be a number.");
+                        System.out.println("Error: Numeric ID required.");
                         scan.nextLine();
                     }
                     break;
@@ -147,28 +152,14 @@ public class Main {
                     studentService.displayAllStudent();
                     break;
                 case 3:
+                    System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                    System.out.print("New Name: "); String uname = scan.nextLine();
+                    System.out.print("New Program: "); String uprog = scan.nextLine();
+                    studentService.updateStudent(new Student(uid, uname, uprog));
+                    break;
                 case 4:
-                    if (studentService.getStudentList().isEmpty()) {
-                        System.out.println("Error: No students registered yet.");
-                    } else if (choice == 3) {
-                        try {
-                            System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
-                            System.out.print("New Name: "); String uname = scan.nextLine();
-                            System.out.print("New Program: "); String uprog = scan.nextLine();
-                            studentService.updateStudent(new Student(uid, uname, uprog));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    } else {
-                        try {
-                            System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
-                            studentService.delete(new Student(did, "", ""));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    }
+                    System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                    studentService.delete(new Student(did, "", ""));
                     break;
                 case 0:
                     studentMenu = false;
@@ -189,7 +180,7 @@ public class Main {
                 choice = scan.nextInt();
                 scan.nextLine();
             } catch (InputMismatchException e) {
-                System.out.println("Invalid choice. Use numbers only.");
+                System.out.println("Invalid choice.");
                 scan.nextLine();
                 continue;
             }
@@ -202,7 +193,7 @@ public class Main {
                         System.out.print("Program: "); String program = scan.nextLine();
                         courseReg.saveCourse(new Course(id, name, program));
                     } catch (InputMismatchException e) {
-                        System.out.println("Error: ID must be a number.");
+                        System.out.println("Error: Numeric ID required.");
                         scan.nextLine();
                     }
                     break;
@@ -210,28 +201,14 @@ public class Main {
                     courseReg.displayAllCourse();
                     break;
                 case 3:
+                    System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                    System.out.print("New Name: "); String uname = scan.nextLine();
+                    System.out.print("New Program: "); String uprog = scan.nextLine();
+                    courseReg.updateCourse(new Course(uid, uname, uprog));
+                    break;
                 case 4:
-                    if (courseReg.getCourseList().isEmpty()) {
-                        System.out.println("Error: No courses available.");
-                    } else if (choice == 3) {
-                        try {
-                            System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
-                            System.out.print("New Name: "); String uname = scan.nextLine();
-                            System.out.print("New Program: "); String uprog = scan.nextLine();
-                            courseReg.updateCourse(new Course(uid, uname, uprog));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    } else {
-                        try {
-                            System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
-                            courseReg.deleteCourse(new Course(did, "", ""));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    }
+                    System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                    courseReg.deleteCourse(new Course(did, "", ""));
                     break;
                 case 0:
                     courseMenu = false;
@@ -252,7 +229,7 @@ public class Main {
                 choice = scan.nextInt();
                 scan.nextLine();
             } catch (InputMismatchException e) {
-                System.out.println("Invalid choice. Use numbers only.");
+                System.out.println("Invalid choice.");
                 scan.nextLine();
                 continue;
             }
@@ -265,7 +242,7 @@ public class Main {
                         System.out.print("Specialization: "); String spec = scan.nextLine();
                         instrReg.saveInstructor(new Instructor(id, name, spec));
                     } catch (InputMismatchException e) {
-                        System.out.println("Error: ID must be a number.");
+                        System.out.println("Error: Numeric ID required.");
                         scan.nextLine();
                     }
                     break;
@@ -273,28 +250,14 @@ public class Main {
                     instrReg.displayAllInstructor();
                     break;
                 case 3:
+                    System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
+                    System.out.print("New Name: "); String uname = scan.nextLine();
+                    System.out.print("New Specialization: "); String uspec = scan.nextLine();
+                    instrReg.updateInstructor(new Instructor(uid, uname, uspec));
+                    break;
                 case 4:
-                    if (instrReg.getInstructorList().isEmpty()) {
-                        System.out.println("Error: No instructors registered.");
-                    } else if (choice == 3) {
-                        try {
-                            System.out.print("ID to update: "); int uid = scan.nextInt(); scan.nextLine();
-                            System.out.print("New Name: "); String uname = scan.nextLine();
-                            System.out.print("New Specialization: "); String uspec = scan.nextLine();
-                            instrReg.updateInstructor(new Instructor(uid, uname, uspec));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    } else {
-                        try {
-                            System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
-                            instrReg.deleteInstructor(new Instructor(did, "", ""));
-                        } catch (InputMismatchException e) {
-                            System.out.println("Error: Invalid numeric input.");
-                            scan.nextLine();
-                        }
-                    }
+                    System.out.print("ID to delete: "); int did = scan.nextInt(); scan.nextLine();
+                    instrReg.deleteInstructor(new Instructor(did, "", ""));
                     break;
                 case 0:
                     instrMenu = false;
