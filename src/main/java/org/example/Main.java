@@ -21,7 +21,7 @@ public class Main {
         ccsDept.addSection(itSection);
 
         Instructor leadTeacher = new Instructor(101, "Dr. Smith", "Java Expert");
-        itSection.setInstructor(leadTeacher);
+        enrollmentService.assignInstructor(leadTeacher, itSection);
 
         boolean running = true;
 
@@ -106,15 +106,21 @@ public class Main {
                 .filter(s -> s.getID() == id).findFirst().orElse(null);
 
         if (student != null) {
-            double balance = tuitionService.calculateTuition(5, 500.00);
+            if (tuitionService.getBalance(student.getID()) <= 0) {
+                double totalFee = tuitionService.calculateTuition(5, 500.00);
+                if (tuitionService instanceof TuitionServiceImpl) {
+                    ((TuitionServiceImpl) tuitionService).setStudentBalance(student.getID(), totalFee);
+                }
+            }
+
             System.out.println("Student: " + student.getName());
-            System.out.println("Current Balance: " + balance);
+            System.out.println("Current Balance: " + tuitionService.getBalance(student.getID()));
             System.out.print("Enter Payment Amount: ");
 
             try {
                 double payment = scan.nextDouble();
                 scan.nextLine();
-                tuitionService.processPayment(payment);
+                tuitionService.processPayment(student.getID(), payment);
             } catch (InputMismatchException e) {
                 System.out.println("Error: Please enter a valid decimal amount.");
                 scan.nextLine();
