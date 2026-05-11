@@ -3,6 +3,7 @@ package org.example.service;
 import org.example.model.Department;
 import org.example.model.Section;
 import org.example.model.Student;
+import org.example.model.Instructor;
 
 public class EnrollmentServiceImplementation implements IEnrollmentService {
 
@@ -13,8 +14,19 @@ public class EnrollmentServiceImplementation implements IEnrollmentService {
                     ". Section " + section.getSectionCode() + " is full!");
         } else {
             section.getEnrolledStudents().add(student);
-            System.out.println(">>> SUCCESS: Enrolled in " + section.getSectionCode());
+            // Link section to student so mainTask() can see it
+            student.getEnrolledSections().add(section);
+            System.out.println(">>> SUCCESS: " + student.getName() + " enrolled in " + section.getSectionCode());
         }
+    }
+
+    public void assignInstructor(Instructor instructor, Section section) {
+        section.setInstructor(instructor);
+        // Link section to instructor so mainTask() can see it
+        if (!instructor.getAssignedSections().contains(section)) {
+            instructor.getAssignedSections().add(section);
+        }
+        System.out.println(">>> SUCCESS: " + instructor.getName() + " assigned to " + section.getSectionCode());
     }
 
     @Override
@@ -30,17 +42,22 @@ public class EnrollmentServiceImplementation implements IEnrollmentService {
         for (Section section : department.getSections()) {
             System.out.println("\nSection: " + section.getSectionCode());
 
-            String instructorName = (section.getInstructor() != null)
-                    ? section.getInstructor().getName()
-                    : "No Instructor Assigned";
-            System.out.println("   Instructor: " + instructorName);
+            Instructor instructor = section.getInstructor();
+            if (instructor != null) {
+                System.out.println("   Instructor: " + instructor.getName());
+                System.out.print("   Assignment Task: ");
+                instructor.mainTask();
+            } else {
+                System.out.println("   Instructor: No Instructor Assigned");
+            }
 
             System.out.println("   Enrolled Students (" + section.getEnrolledStudents().size() + "):");
             if (section.getEnrolledStudents().isEmpty()) {
                 System.out.println("      - None");
             } else {
                 for (Student s : section.getEnrolledStudents()) {
-                    System.out.println("      - " + s.getName() + " (ID: " + s.getID() + ")");
+                    System.out.print("      - " + s.getName() + " (ID: " + s.getID() + ") -> ");
+                    s.mainTask();
                 }
             }
         }

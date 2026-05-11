@@ -1,39 +1,54 @@
 package org.example.model;
 
-public class Instructor extends Person{
-    private String course;
+import java.util.ArrayList;
+import java.util.List;
 
-    public Instructor(){
+public class Instructor extends Person {
+    private String specialization;
+    private List<Section> assignedSections;
 
+    public Instructor() {
+        this.assignedSections = new ArrayList<>();
     }
 
-    public Instructor(int ID, String name, String course){
+    public Instructor(int ID, String name, String specialization) {
         super(ID, name);
-        this.course = course;
-
+        this.specialization = specialization;
+        this.assignedSections = new ArrayList<>();
     }
 
-
-    public String getCourse() {
-        return course;
+    public String getSpecialization() {
+        return specialization;
     }
 
-    public void setCourse(String course) {
-        this.course = course;
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
+
+    public List<Section> getAssignedSections() {
+        return assignedSections;
     }
 
     @Override
     public String toString() {
-        return "Student{" +
-                "studentID='" + getID() + '\'' +
-                ", studentName='" + getName() + '\'' +
-                ", program='" + course + '\'' +
+        return "Instructor{" +
+                "ID=" + getID() +
+                ", name='" + getName() + '\'' +
+                ", specialization='" + specialization + '\'' +
                 '}';
     }
 
-
     @Override
     public void mainTask() {
-        System.out.println("I Teach");
+        if (assignedSections == null || assignedSections.isEmpty()) {
+            System.out.println("I Teach (No sections assigned yet)");
+        } else {
+            System.out.print("I Teach: ");
+            for (int i = 0; i < assignedSections.size(); i++) {
+                String courseName = assignedSections.get(i).getCourse().getCourseName();
+                System.out.print(courseName + (i < assignedSections.size() - 1 ? ", " : ""));
+            }
+            System.out.println();
+        }
     }
 }
