@@ -1,10 +1,7 @@
 package org.example;
 
 import java.util.*;
-import org.example.model.Course;
-import org.example.model.Student;
-import org.example.model.Instructor;
-import org.example.model.Person;
+import org.example.model.*;
 import org.example.service.*;
 
 public class Main {
@@ -14,6 +11,11 @@ public class Main {
         IStudentService studentService = new StudentServiceImplementation();
         CourseRegistration courseRegistration = new CourseRegistration();
         InstructorRegistration instructorRegistration = new InstructorRegistration();
+        SectionService sectionService = new SectionService();
+        ITuitionService tuitionService = new TuitionServiceImpl();
+
+        Course dummyCourse = new Course(1, "Intro to IT", "IT");
+        Section itSection = new Section("BSIT-1A", dummyCourse, 3);
 
         boolean running = true;
 
@@ -21,7 +23,7 @@ public class Main {
             System.out.println("\n======================================");
             System.out.println("===WELCOME TO THE ENROLLMENT SYSTEM===");
             System.out.println("======================================");
-            System.out.println("[0] Exit \n[1] Student \n[2] Course \n[3] Instructor \n[4] All Data");
+            System.out.println("[0] Exit\n[1] Student\n[2] Course\n[3] Instructor\n[4] Section & Enrollment\n[5] Tuition & Billing\n[6] All Data");
             System.out.print("Choice: ");
 
             int menuChoice = -1;
@@ -29,22 +31,18 @@ public class Main {
                 menuChoice = scan.nextInt();
                 scan.nextLine();
             } catch (InputMismatchException e) {
-                System.out.println("Error: Invalid input! Please enter a number (0-4).");
+                System.out.println("Error: Invalid input! Please enter a number.");
                 scan.nextLine();
                 continue;
             }
 
             switch (menuChoice) {
-                case 1:
-                    handleStudentMenu(scan, studentService);
-                    break;
-                case 2:
-                    handleCourseMenu(scan, courseRegistration);
-                    break;
-                case 3:
-                    handleInstructorMenu(scan, instructorRegistration);
-                    break;
-                case 4:
+                case 1: handleStudentMenu(scan, studentService); break;
+                case 2: handleCourseMenu(scan, courseRegistration); break;
+                case 3: handleInstructorMenu(scan, instructorRegistration); break;
+                case 4: handleEnrollmentMenu(scan, studentService, sectionService, itSection); break;
+                case 5: handleTuitionMenu(scan, studentService, tuitionService); break;
+                case 6:
                     System.out.println("\n--- SYSTEM WIDE DATA REPORT ---");
                     studentService.displayAllStudent();
                     courseRegistration.displayAllCourse();
@@ -58,16 +56,64 @@ public class Main {
                     System.out.println("Invalid Choice.");
             }
         }
-
-        System.out.println("\n--- TASK DEMONSTRATION (Polymorphism) ---");
-        Person demoInstructor = new Instructor(99, "Dr. Smith", "Computer Science");
-        Person demoStudent = new Student(101, "Seung", "IT");
-        demoInstructor.mainTask();
-        demoStudent.mainTask();
-
         scan.close();
     }
 
+    private static void handleEnrollmentMenu(Scanner scan, IStudentService studentService, SectionService sectionService, Section section) {
+        System.out.println("\n=== SECTION MANAGEMENT (" + section.getSectionCode() + ") ===");
+        System.out.println("Capacity: " + section.getEnrolledStudents().size() + "/" + section.getMaxCapacity());
+        System.out.println("[1] Enroll Student\n[2] View Enrolled Students\n[0] Back");
+        System.out.print("Choice: ");
+
+        int choice = scan.nextInt();
+        scan.nextLine();
+
+        if (choice == 1) {
+            System.out.print("Enter Student ID to enroll: ");
+            int id = scan.nextInt(); scan.nextLine();
+
+            Student student = studentService.getStudentList().stream()
+                    .filter(s -> s.getID() == id).findFirst().orElse(null);
+
+            if (student != null) {
+                sectionService.enrollStudent(student, section);
+            } else {
+                System.out.println("Error: Student not found.");
+            }
+        } else if (choice == 2) {
+            System.out.println("Students in " + section.getSectionCode() + ":");
+            section.getEnrolledStudents().forEach(s -> System.out.println("- " + s.getName()));
+        }
+    }
+
+    private static void handleTuitionMenu(Scanner scan, IStudentService studentService, ITuitionService tuitionService) {
+        System.out.print("\nEnter Student ID for Billing: ");
+        int id = scan.nextInt();
+        scan.nextLine();
+
+        Student student = studentService.getStudentList().stream()
+                .filter(s -> s.getID() == id).findFirst().orElse(null);
+
+        if (student != null) {
+            double balance = tuitionService.calculateTuition(5, 500.00);
+            System.out.println("Student: " + student.getName());
+            System.out.println("Current Balance: " + balance);
+            System.out.print("Enter Payment Amount: ");
+
+            try {
+                double payment = scan.nextDouble();
+                scan.nextLine();
+                tuitionService.processPayment(payment);
+            } catch (InputMismatchException e) {
+                System.out.println("Error: Please enter a valid decimal amount.");
+                scan.nextLine();
+            }
+        } else {
+            System.out.println("Error: Student not found.");
+        }
+    }
+
+    // --- CRUD Handlers (Student, Course, Instructor) stay the same as your previous version ---
     private static void handleStudentMenu(Scanner scan, IStudentService studentService) {
         boolean studentMenu = true;
         while (studentMenu) {

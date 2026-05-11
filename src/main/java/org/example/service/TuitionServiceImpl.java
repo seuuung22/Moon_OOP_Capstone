@@ -1,17 +1,24 @@
 package org.example.service;
-import org.example.model.Student;
 
 public class TuitionServiceImpl implements ITuitionService {
-    private final double RATE_PER_UNIT = 1000.00;
+    private double balance;
 
     @Override
-    public double calculateTuition(int units) {
-        return units * RATE_PER_UNIT;
+    public double calculateTuition(int units, double rate) {
+        // Calculate based on a fixed rate per unit/course (Phase 2 Requirement)
+        this.balance = units * rate;
+        return this.balance;
     }
 
     @Override
-    public void makePayment(Student student, double amount) {
-        // Logic to subtract from student balance
-        System.out.println("Payment of " + amount + " processed for " + student.getName());
+    public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("Error: Payment amount must be greater than zero.");
+            return;
+        }
+
+        this.balance -= amount;
+        System.out.println("Payment of " + amount + " successful.");
+        System.out.println("Remaining Balance: " + this.balance);
     }
 }
